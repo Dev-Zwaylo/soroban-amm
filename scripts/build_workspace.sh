@@ -45,8 +45,16 @@ set -x
 # Those warnings are not fatal by default but produce broken binaries
 # (neither initialize implementation is exported). Treat them as errors.
 LINKER_STDERR=$(mktemp)
+trap 'rm -f "$LINKER_STDERR"' EXIT
+
+rc=0
 cargo build --locked --release --target wasm32v1-none --workspace "${exclude_flags[@]}" "${cargo_args[@]}" \
-  2> >(tee "$LINKER_STDERR" >&2)
+  2>"$LINKER_STDERR" || rc=$?
+
+cat "$LINKER_STDERR" >&2
+if [[ "$rc" -ne 0 ]]; then
+  exit "$rc"
+fi
 
 if grep -q "function signature mismatch" "$LINKER_STDERR"; then
   echo "" >&2
@@ -54,8 +62,5 @@ if grep -q "function signature mismatch" "$LINKER_STDERR"; then
   echo "       are being linked into the same WASM binary. This produces a broken" >&2
   echo "       artifact with missing or colliding exports. Fix the dependency" >&2
   echo "       (see contracts/pool_interfaces/src/lib.rs for the correct pattern)." >&2
-  rm -f "$LINKER_STDERR"
   exit 1
 fi
-
-rm -f "$LINKER_STDERR"
