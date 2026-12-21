@@ -90,10 +90,10 @@ Options:
 
 Available contract names (in deployment order):
   token, amm, concentrated_liquidity, factory, pools,
-  governance, oracle_aggregator, twap_consumer, twal_consumer,
-  staking, incentive_campaigns, pol_vesting, reserve_manager,
-  router, dex_aggregator, batch_auction, batch_router,
-  cl_position_nft, v2_to_v3_migration
+  governance, oracle_aggregator, twap_consumer, oracle_adapters,
+  twal_consumer, staking, incentive_campaigns, pol_vesting,
+  reserve_manager, router, dex_aggregator, batch_auction,
+  batch_router, cl_position_nft, v2_to_v3_migration
 
   Aliases: amm covers the AMM WASM artifact (pools via factory).
            concentrated_liquidity is also "cl".
@@ -122,11 +122,11 @@ HELP
 }
 
 parse_args() {
-  local args=()
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --only)
-        ONLY_RAW="${2:-}"
+        [[ $# -ge 2 ]] || die "$1 requires a value"
+        ONLY_RAW="$2"
         shift 2
         ;;
       --only=*)
@@ -134,7 +134,8 @@ parse_args() {
         shift
         ;;
       --skip)
-        SKIP_RAW="${2:-}"
+        [[ $# -ge 2 ]] || die "$1 requires a value"
+        SKIP_RAW="$2"
         shift 2
         ;;
       --skip=*)
@@ -150,7 +151,8 @@ parse_args() {
         exit 0
         ;;
       --network)
-        NETWORK="${2:-testnet}"
+        [[ $# -ge 2 ]] || die "$1 requires a value"
+        NETWORK="$2"
         shift 2
         ;;
       --network=*)
@@ -165,7 +167,7 @@ parse_args() {
         if [[ -z "$POSITIONAL_NETWORK" ]] && [[ "$1" =~ ^(testnet|mainnet|futurenet|local|standalone)$ ]]; then
           POSITIONAL_NETWORK="$1"
         else
-          args+=("$1")
+          die "unknown argument: $1 (see --help)"
         fi
         shift
         ;;
@@ -198,6 +200,20 @@ parse_args() {
       if [[ -n "$p" ]]; then SKIP_FILTER+=("$p"); fi
     done
   fi
+
+  local tok valid c
+  for tok in "${ONLY_FILTER[@]+"${ONLY_FILTER[@]}"}" "${SKIP_FILTER[@]+"${SKIP_FILTER[@]}"}"; do
+    valid=false
+    for c in "${ALL_CONTRACTS[@]}"; do
+      if [[ "$tok" == "$c" ]]; then
+        valid=true
+        break
+      fi
+    done
+    if [[ "$valid" != true ]]; then
+      die "unknown contract in --only/--skip: '${tok}' (valid: ${ALL_CONTRACTS[*]})"
+    fi
+  done
 
   export NETWORK FORCE
   # Export for common.sh filter functions
@@ -237,22 +253,31 @@ main() {
   export ADMIN_ADDRESS FEE_RECIPIENT PROTOCOL_FEE_BPS SOURCE_PUBLIC_KEY
 
   # ── Build WASM artifacts (correct target: wasm32v1-none) ────────────────
-  if [[ "$FORCE" == true ]] || ! ls "${ROOT_DIR}/target/${WASM_TARGET}/release/"*.wasm >/dev/null 2>&1; then
-    # Determine if we should build: missing files or --force
-    local need_build=false
-    for wasm in "${ROOT_DIR}/target/${WASM_TARGET}/release/token.wasm" "${ROOT_DIR}/target/${WASM_TARGET}/release/amm.wasm" "${ROOT_DIR}/target/${WASM_TARGET}/release/factory.wasm"; do
-      if [[ ! -f "$wasm" ]]; then need_build=true; break; fi
+  local need_build=false
+  if [[ "$FORCE" == true ]]; then
+    need_build=true
+  else
+    local contract wasm_file
+    for contract in "${ALL_CONTRACTS[@]}"; do
+      [[ "$contract" == "pools" ]] && continue
+      wasm_file="${WASM_FILE[$contract]:-${contract}.wasm}"
+      if [[ ! -f "${ROOT_DIR}/${OPTIMIZED_DIR:-optimized-artifacts}/${wasm_file}" ]] \
+         && [[ ! -f "${ROOT_DIR}/target/${WASM_TARGET}/release/${wasm_file}" ]]; then
+        log "missing WASM artifact for ${contract} (${wasm_file}) — build required"
+        need_build=true
+        break
+      fi
     done
-    if [[ "$FORCE" == true ]]; then need_build=true; fi
-    if [[ "$need_build" == true ]]; then
-      require_cmd cargo
-      log "building release WASM artifacts (target ${WASM_TARGET})"
-      CURRENT_CONTRACT="build"
-      # Shared with ci.yml, release.yml and the Makefile so the crates that
-      # produce no deployable wasm are excluded here too.
-      CURRENT_STEP="bash scripts/build_workspace.sh"
-      (cd "$ROOT_DIR" && bash scripts/build_workspace.sh) || die "cargo build failed"
-    fi
+  fi
+
+  if [[ "$need_build" == true ]]; then
+    require_cmd cargo
+    log "building release WASM artifacts (target ${WASM_TARGET})"
+    CURRENT_CONTRACT="build"
+    # Shared with ci.yml, release.yml and the Makefile so the crates that
+    # produce no deployable wasm are excluded here too.
+    CURRENT_STEP="bash scripts/build_workspace.sh"
+    (cd "$ROOT_DIR" && bash scripts/build_workspace.sh) || die "cargo build failed"
   else
     log "WASM artifacts already present — skipping build (use --force to rebuild)"
   fi
