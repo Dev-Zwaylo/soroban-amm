@@ -91,3 +91,30 @@ assert all(len(item["sha256"]) == 64 and item["size_bytes"] > 0 for item in mani
 assert not {"flash_loan_receiver.wasm", "soroban_amm_sdk.wasm"} & {item["name"] for item in manifest["artifacts"]}
 PY
 echo "ok: manifest records release metadata and checksummed artifacts"
+
+# Portability regression: release_manifest.sh must not rely on GNU-only
+# `find -printf`, and all subcommands must pass under a BSD-like `find` that
+# rejects `-printf`.
+if grep -n -- '-printf' "$SCRIPT" >/dev/null 2>&1; then
+  echo "release_manifest.sh unexpectedly uses GNU-only find -printf" >&2; exit 1
+fi
+REAL_FIND="$(command -v find)"
+mkdir -p "$tmp/bsd-bin" "$tmp/bsd-artifacts"
+cat > "$tmp/bsd-bin/find" <<SH
+#!/usr/bin/env bash
+for arg in "\$@"; do
+  if [[ "\$arg" == "-printf" ]]; then
+    echo "find: -printf: unknown primary or operator" >&2
+    exit 1
+  fi
+done
+exec "$REAL_FIND" "\$@"
+SH
+chmod +x "$tmp/bsd-bin/find"
+for wasm in "${wasms[@]}"; do printf '%s' "$wasm" > "$tmp/bsd-artifacts/$wasm"; done
+PATH="$tmp/bsd-bin:$PATH" bash "$SCRIPT" check-artifacts "$tmp/bsd-artifacts"
+PATH="$tmp/bsd-bin:$PATH" bash "$SCRIPT" check-strict-artifacts "$tmp/bsd-artifacts"
+PATH="$tmp/bsd-bin:$PATH" bash "$SCRIPT" write-checksums "$tmp/bsd-artifacts"
+PATH="$tmp/bsd-bin:$PATH" bash "$SCRIPT" write-manifest "$tmp/bsd-artifacts" abc123 v1.2.3 1.98.1 27.1.0
+PATH="$tmp/bsd-bin:$PATH" bash "$SCRIPT" check-release-assets "$tmp/bsd-artifacts"
+echo "ok: release_manifest.sh is portable across BSD and GNU find"

@@ -45,9 +45,9 @@ fi
 check_artifacts() {
   local strict="$1" include_checksums="$2" actual expected
   if [[ "$strict" == "true" ]]; then
-    actual="$(find "$dir" -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort)"
+    actual="$(find "$dir" -maxdepth 1 -type f -exec basename {} \; | LC_ALL=C sort)"
   else
-    actual="$(find "$dir" -maxdepth 1 -type f -name '*.wasm' -printf '%f\n' | LC_ALL=C sort)"
+    actual="$(find "$dir" -maxdepth 1 -type f -name '*.wasm' -exec basename {} \; | LC_ALL=C sort)"
   fi
   expected="$(printf '%s\n' "${EXPECTED_WASMS[@]}" | LC_ALL=C sort)"
   if [[ "$include_checksums" == "true" || "$include_checksums" == "assets" ]]; then
