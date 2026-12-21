@@ -12,6 +12,7 @@ ABI_CONTRACTS=(
   factory
   governance
   incentive_campaigns
+  oracle_adapters
   oracle_aggregator
   pol_vesting
   reserve_manager

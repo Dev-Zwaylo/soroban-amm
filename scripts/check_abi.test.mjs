@@ -195,3 +195,50 @@ test("docs ABI covers public functions in every deployable contract impl", () =>
     assert.deepEqual(missing, [], `${abiName} ABI is missing source functions: ${missing.join(", ")}`);
   }
 });
+
+function deployableWorkspaceContracts() {
+  const workspaceManifest = fs.readFileSync(path.join(root, "Cargo.toml"), "utf8");
+  const membersMatch = /\[workspace\][\s\S]*?^members\s*=\s*\[([\s\S]*?)^\]/m.exec(workspaceManifest);
+  assert.ok(membersMatch, "Could not parse [workspace] members from Cargo.toml");
+
+  const members = [...membersMatch[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+  const deployable = [];
+
+  for (const member of members) {
+    if (!member.startsWith("contracts/")) continue;
+    const crateDir = path.join(root, member);
+    const manifest = fs.readFileSync(path.join(crateDir, "Cargo.toml"), "utf8");
+    const libSection = /(?:^|\r?\n)\[lib\]\r?\n([\s\S]*?)(?=\r?\n\[|$)/.exec(manifest)?.[1] ?? "";
+    const crateType = /^crate-type\s*=\s*\[([^\]]*)\]/m.exec(libSection)?.[1] ?? "";
+    if (!/"cdylib"/.test(crateType)) continue;
+
+    const srcDir = path.join(crateDir, "src");
+    const sources = walkRustFiles(srcDir).filter((file) => {
+      const rel = path.relative(srcDir, file).split(path.sep);
+      const base = path.basename(file);
+      return !base.includes("test") && !rel.includes("tests");
+    });
+    const hasContractAttr = sources.some((file) =>
+      /^\s*#\[contract\]\s*$/m.test(fs.readFileSync(file, "utf8")),
+    );
+    if (!hasContractAttr) continue;
+
+    const pkgSection = /(?:^|\r?\n)\[package\]\r?\n([\s\S]*?)(?=\r?\n\[|$)/.exec(manifest)?.[1] ?? manifest;
+    const packageName = /^name\s*=\s*"([^"]+)"/m.exec(pkgSection)?.[1];
+    assert.ok(packageName, `Missing package.name in ${member}/Cargo.toml`);
+    deployable.push(packageName.replaceAll("-", "_"));
+  }
+
+  return deployable.sort();
+}
+
+test("abi_contracts.sh covers every deployable #[contract] cdylib crate under contracts/", () => {
+  const expected = deployableWorkspaceContracts();
+  const missing = expected.filter((name) => !contracts.includes(name));
+  assert.deepEqual(
+    missing,
+    [],
+    `scripts/abi_contracts.sh is missing deployable contracts: ${missing.join(", ")}`,
+  );
+  assert.deepEqual(contracts, expected);
+});

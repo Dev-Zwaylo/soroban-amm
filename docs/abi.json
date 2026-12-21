@@ -24404,6 +24404,668 @@
         }
       }
     ],
+    "oracle_adapters": [
+      {
+        "function_v0": {
+          "doc": "Pause quote reads. Admin-only.",
+          "inputs": [],
+          "name": "pause",
+          "outputs": [
+            {
+              "result": {
+                "error_type": {
+                  "udt": {
+                    "name": "AdapterError"
+                  }
+                },
+                "ok_type": {
+                  "tuple": {
+                    "value_types": []
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "function_v0": {
+          "doc": "",
+          "inputs": [
+            {
+              "doc": "",
+              "name": "token_a",
+              "type_": "address"
+            },
+            {
+              "doc": "",
+              "name": "token_b",
+              "type_": "address"
+            }
+          ],
+          "name": "quote",
+          "outputs": [
+            {
+              "result": {
+                "error_type": {
+                  "udt": {
+                    "name": "AdapterError"
+                  }
+                },
+                "ok_type": {
+                  "tuple": {
+                    "value_types": [
+                      "i128",
+                      "u64"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "function_v0": {
+          "doc": "Resume quote reads. Admin-only.",
+          "inputs": [],
+          "name": "unpause",
+          "outputs": [
+            {
+              "result": {
+                "error_type": {
+                  "udt": {
+                    "name": "AdapterError"
+                  }
+                },
+                "ok_type": {
+                  "tuple": {
+                    "value_types": []
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "function_v0": {
+          "doc": "Replace this contract's WASM. Admin-only; stored config is preserved.",
+          "inputs": [
+            {
+              "doc": "",
+              "name": "new_wasm_hash",
+              "type_": {
+                "bytes_n": {
+                  "n": 32
+                }
+              }
+            }
+          ],
+          "name": "upgrade",
+          "outputs": [
+            {
+              "result": {
+                "error_type": {
+                  "udt": {
+                    "name": "AdapterError"
+                  }
+                },
+                "ok_type": {
+                  "tuple": {
+                    "value_types": []
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "function_v0": {
+          "doc": "Update the adapter mode. Switching to `ConcentratedLiquidity` requires non-empty `fee_tiers`. Admin-only.",
+          "inputs": [
+            {
+              "doc": "",
+              "name": "mode",
+              "type_": {
+                "udt": {
+                  "name": "AdapterMode"
+                }
+              }
+            }
+          ],
+          "name": "set_mode",
+          "outputs": [
+            {
+              "result": {
+                "error_type": {
+                  "udt": {
+                    "name": "AdapterError"
+                  }
+                },
+                "ok_type": {
+                  "tuple": {
+                    "value_types": []
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "function_v0": {
+          "doc": "",
+          "inputs": [],
+          "name": "get_admin",
+          "outputs": [
+            {
+              "result": {
+                "error_type": {
+                  "udt": {
+                    "name": "AdapterError"
+                  }
+                },
+                "ok_type": "address"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "function_v0": {
+          "doc": "",
+          "inputs": [],
+          "name": "is_paused",
+          "outputs": [
+            "bool"
+          ]
+        }
+      },
+      {
+        "function_v0": {
+          "doc": "",
+          "inputs": [],
+          "name": "get_config",
+          "outputs": [
+            {
+              "result": {
+                "error_type": {
+                  "udt": {
+                    "name": "AdapterError"
+                  }
+                },
+                "ok_type": {
+                  "tuple": {
+                    "value_types": [
+                      "address",
+                      "address",
+                      {
+                        "udt": {
+                          "name": "AdapterMode"
+                        }
+                      },
+                      "u64",
+                      "u64"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "function_v0": {
+          "doc": "",
+          "inputs": [
+            {
+              "doc": "",
+              "name": "admin",
+              "type_": "address"
+            },
+            {
+              "doc": "",
+              "name": "factory",
+              "type_": "address"
+            },
+            {
+              "doc": "",
+              "name": "consumer",
+              "type_": "address"
+            },
+            {
+              "doc": "",
+              "name": "mode",
+              "type_": {
+                "udt": {
+                  "name": "AdapterMode"
+                }
+              }
+            },
+            {
+              "doc": "",
+              "name": "window_seconds",
+              "type_": "u64"
+            },
+            {
+              "doc": "",
+              "name": "max_age_seconds",
+              "type_": "u64"
+            },
+            {
+              "doc": "",
+              "name": "fee_tiers",
+              "type_": {
+                "vec": {
+                  "element_type": "i128"
+                }
+              }
+            }
+          ],
+          "name": "initialize",
+          "outputs": [
+            {
+              "result": {
+                "error_type": {
+                  "udt": {
+                    "name": "AdapterError"
+                  }
+                },
+                "ok_type": {
+                  "tuple": {
+                    "value_types": []
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "function_v0": {
+          "doc": "Update the TWAP window in seconds. Must be non-zero. Admin-only.",
+          "inputs": [
+            {
+              "doc": "",
+              "name": "window_seconds",
+              "type_": "u64"
+            }
+          ],
+          "name": "set_window",
+          "outputs": [
+            {
+              "result": {
+                "error_type": {
+                  "udt": {
+                    "name": "AdapterError"
+                  }
+                },
+                "ok_type": {
+                  "tuple": {
+                    "value_types": []
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "function_v0": {
+          "doc": "Update the factory contract address. Admin-only.",
+          "inputs": [
+            {
+              "doc": "",
+              "name": "factory",
+              "type_": "address"
+            }
+          ],
+          "name": "set_factory",
+          "outputs": [
+            {
+              "result": {
+                "error_type": {
+                  "udt": {
+                    "name": "AdapterError"
+                  }
+                },
+                "ok_type": {
+                  "tuple": {
+                    "value_types": []
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "function_v0": {
+          "doc": "Update the maximum snapshot age in seconds. Must be non-zero. Admin-only.",
+          "inputs": [
+            {
+              "doc": "",
+              "name": "max_age_seconds",
+              "type_": "u64"
+            }
+          ],
+          "name": "set_max_age",
+          "outputs": [
+            {
+              "result": {
+                "error_type": {
+                  "udt": {
+                    "name": "AdapterError"
+                  }
+                },
+                "ok_type": {
+                  "tuple": {
+                    "value_types": []
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "function_v0": {
+          "doc": "Complete a two-step admin rotation started by `propose_admin`.",
+          "inputs": [
+            {
+              "doc": "",
+              "name": "new_admin",
+              "type_": "address"
+            }
+          ],
+          "name": "accept_admin",
+          "outputs": [
+            {
+              "result": {
+                "error_type": {
+                  "udt": {
+                    "name": "AdapterError"
+                  }
+                },
+                "ok_type": {
+                  "tuple": {
+                    "value_types": []
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "function_v0": {
+          "doc": "Update the TWAP consumer contract address. Admin-only.",
+          "inputs": [
+            {
+              "doc": "",
+              "name": "consumer",
+              "type_": "address"
+            }
+          ],
+          "name": "set_consumer",
+          "outputs": [
+            {
+              "result": {
+                "error_type": {
+                  "udt": {
+                    "name": "AdapterError"
+                  }
+                },
+                "ok_type": {
+                  "tuple": {
+                    "value_types": []
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "udt_struct_v0": {
+          "doc": "",
+          "fields": [
+            {
+              "doc": "",
+              "name": "snapshot_timestamp",
+              "type_": "u64"
+            },
+            {
+              "doc": "",
+              "name": "twap",
+              "type_": "i128"
+            },
+            {
+              "doc": "",
+              "name": "window_used",
+              "type_": "u64"
+            }
+          ],
+          "lib": "",
+          "name": "TwapResult"
+        }
+      },
+      {
+        "function_v0": {
+          "doc": "",
+          "inputs": [],
+          "name": "get_fee_tiers",
+          "outputs": [
+            {
+              "result": {
+                "error_type": {
+                  "udt": {
+                    "name": "AdapterError"
+                  }
+                },
+                "ok_type": {
+                  "vec": {
+                    "element_type": "i128"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "function_v0": {
+          "doc": "Nominate a new admin. Admin-only; the nominee must separately authorize `accept_admin`.",
+          "inputs": [
+            {
+              "doc": "",
+              "name": "new_admin",
+              "type_": "address"
+            }
+          ],
+          "name": "propose_admin",
+          "outputs": [
+            {
+              "result": {
+                "error_type": {
+                  "udt": {
+                    "name": "AdapterError"
+                  }
+                },
+                "ok_type": {
+                  "tuple": {
+                    "value_types": []
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "function_v0": {
+          "doc": "Update the CL fee tiers. Must be non-empty when mode is `ConcentratedLiquidity`. Admin-only.",
+          "inputs": [
+            {
+              "doc": "",
+              "name": "fee_tiers",
+              "type_": {
+                "vec": {
+                  "element_type": "i128"
+                }
+              }
+            }
+          ],
+          "name": "set_fee_tiers",
+          "outputs": [
+            {
+              "result": {
+                "error_type": {
+                  "udt": {
+                    "name": "AdapterError"
+                  }
+                },
+                "ok_type": {
+                  "tuple": {
+                    "value_types": []
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "udt_union_v0": {
+          "cases": [
+            {
+              "void_v0": {
+                "doc": "",
+                "name": "Amm"
+              }
+            },
+            {
+              "void_v0": {
+                "doc": "",
+                "name": "ConcentratedLiquidity"
+              }
+            }
+          ],
+          "doc": "",
+          "lib": "",
+          "name": "AdapterMode"
+        }
+      },
+      {
+        "udt_error_enum_v0": {
+          "cases": [
+            {
+              "doc": "",
+              "name": "AlreadyInitialized",
+              "value": 1
+            },
+            {
+              "doc": "",
+              "name": "NotInitialized",
+              "value": 2
+            },
+            {
+              "doc": "",
+              "name": "InvalidConfiguration",
+              "value": 3
+            },
+            {
+              "doc": "",
+              "name": "PoolNotFound",
+              "value": 4
+            },
+            {
+              "doc": "",
+              "name": "NoSnapshot",
+              "value": 5
+            },
+            {
+              "doc": "",
+              "name": "StaleSnapshot",
+              "value": 6
+            },
+            {
+              "doc": "",
+              "name": "InvalidPrice",
+              "value": 7
+            },
+            {
+              "doc": "",
+              "name": "ArithmeticOverflow",
+              "value": 8
+            },
+            {
+              "doc": "",
+              "name": "CrossContractCallFailed",
+              "value": 9
+            },
+            {
+              "doc": "",
+              "name": "Paused",
+              "value": 10
+            },
+            {
+              "doc": "",
+              "name": "NoPendingAdmin",
+              "value": 11
+            },
+            {
+              "doc": "",
+              "name": "WrongPendingAdmin",
+              "value": 12
+            }
+          ],
+          "doc": "",
+          "lib": "",
+          "name": "AdapterError"
+        }
+      },
+      {
+        "udt_struct_v0": {
+          "doc": "",
+          "fields": [
+            {
+              "doc": "",
+              "name": "average_tick",
+              "type_": "i64"
+            },
+            {
+              "doc": "",
+              "name": "snapshot_timestamp",
+              "type_": "u64"
+            },
+            {
+              "doc": "",
+              "name": "window_used",
+              "type_": "u64"
+            }
+          ],
+          "lib": "",
+          "name": "ClTwapResult"
+        }
+      },
+      {
+        "function_v0": {
+          "doc": "",
+          "inputs": [],
+          "name": "get_pending_admin",
+          "outputs": [
+            {
+              "option": {
+                "value_type": "address"
+              }
+            }
+          ]
+        }
+      }
+    ],
     "oracle_aggregator": [
       {
         "function_v0": {
